@@ -21,7 +21,7 @@ export const site = {
   /** One-liner used as the default meta description and home intro. */
   tagline: 'Notes on cloud, data, and the side projects in between.', // [[placeholder]]
   /** Production origin, no trailing slash. Used for canonical URLs, RSS, sitemap, OG. */
-  url: 'https://joaquinadriano.pages.dev', // [[placeholder]] — your Cloudflare Pages URL or custom domain
+  url: 'https://joaquinadriano.github.io', // GitHub Pages; change if you add a custom domain
   lang: 'en',
   locale: 'en_US',
 
@@ -63,7 +63,7 @@ export const site = {
    */
   giscus: {
     enabled: false,
-    repo: 'joaquinadriano/blog', // [[placeholder]]
+    repo: 'joaquinadriano/joaquinadriano.github.io',
     repoId: '', // [[placeholder]]
     category: 'Comments',
     categoryId: '', // [[placeholder]]

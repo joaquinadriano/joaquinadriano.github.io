@@ -1,4 +1,4 @@
-# joaquinadriano.dev
+# joaquinadriano.github.io
 
 My personal developer blog — notes on cloud, data, and side projects. Built with
 [Astro 7](https://astro.build), MDX, Tailwind CSS v4, Expressive Code, and Pagefind. Static output,
@@ -78,23 +78,24 @@ accent color, nav links, socials, posts per page, and Giscus.
 - **About page:** edit `src/pages/about.mdx`.
 - **Projects:** add Markdown files to `src/content/projects/` (`order` sets their position on the Projects page).
 
-## Deploying to Cloudflare Pages
+## Deploying
 
-1. Push this repo to GitHub.
-2. Cloudflare dashboard → **Workers & Pages → Create → Pages → Connect to Git** → pick the repo.
-3. Build settings:
-   - Framework preset: **Astro** (or None)
-   - Build command: `pnpm build`
-   - Build output directory: `dist`
-   - Environment variable: `NODE_VERSION` = `24` (Cloudflare also reads `.nvmrc`)
-4. Deploy. Your site will be at `https://<project>.pages.dev`.
-5. Update `url` in `src/site.config.ts` to the final URL (or your custom domain), commit, push.
+### GitHub Pages (current)
+
+The site is live at **https://joaquinadriano.github.io**, served from this repo
+(`joaquinadriano/joaquinadriano.github.io` — that exact name is what makes GitHub serve it at the root).
+
+Every push to `main` runs `.github/workflows/deploy.yml`: lint → `pnpm build` → publish `dist/` to Pages.
+Pull requests run the same lint + build via `.github/workflows/ci.yml` without deploying.
+Pages is configured with **Settings → Pages → Source: GitHub Actions**.
+
+### Moving to Cloudflare Pages later
+
+1. Cloudflare dashboard → **Workers & Pages → Create → Pages → Connect to Git** → pick this repo.
+2. Build command `pnpm build`, output directory `dist`, env var `NODE_VERSION` = `24`.
+3. Update `url` in `src/site.config.ts` to the new URL (or your custom domain), commit, push.
    Canonical URLs, RSS, sitemap, robots.txt, and OG tags all derive from it.
-
-Alternative from your machine: `pnpm build && npx wrangler pages deploy dist`.
-
-Pull requests get preview deployments automatically, and `.github/workflows/ci.yml` runs lint + build
-on every PR.
+4. Disable the GitHub Pages deploy (delete `deploy.yml`, or turn off Pages in repo settings).
 
 ## Setting up Giscus comments
 
