@@ -17,7 +17,7 @@ export interface NavLink {
 
 export const site = {
   /** Shown in the header, <title> template, RSS and OG images. */
-  title: 'joaquinadriano.dev', // [[placeholder]] — pick a final name/domain
+  title: 'Joaquin Adriano',
   /** One-liner used as the default meta description and home intro. */
   tagline: 'Notes on cloud, data, and the side projects in between.', // [[placeholder]]
   /** Production origin, no trailing slash. Used for canonical URLs, RSS, sitemap, OG. */

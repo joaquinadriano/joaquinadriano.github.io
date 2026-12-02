@@ -106,7 +106,7 @@ export async function renderOgImage({ title, eyebrow, tags = [] }: OgOptions): P
               { display: 'flex', gap: 16, color: muted },
               tags.slice(0, 4).map((t) => h('span', {}, `#${t}`)),
             ),
-            h('span', { color: muted }, site.author.name),
+            h('span', { color: muted }, new URL(site.url).host),
           ],
         ),
       ],
