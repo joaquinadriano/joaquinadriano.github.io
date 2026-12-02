@@ -1,0 +1,36 @@
+---
+import { render } from 'astro:content';
+import PostLayout from '../../layouts/PostLayout.astro';
+import { mdxComponents } from '../../components/mdx';
+import { getPrevNext, getPublishedPosts, getRelatedPosts, groupBySeries, type Post } from '../../lib/posts';
+import { slugify } from '../../lib/slugify';
+
+export async function getStaticPaths() {
+  const posts = await getPublishedPosts();
+  const series = groupBySeries(posts);
+  return posts.map((post) => ({
+    params: { slug: post.id },
+    props: {
+      post,
+      ...getPrevNext(post, posts),
+      related: getRelatedPosts(post, posts),
+      seriesPosts: post.data.series ? (series.get(slugify(post.data.series))?.posts ?? []) : [],
+    },
+  }));
+}
+
+interface Props {
+  post: Post;
+  newer?: Post;
+  older?: Post;
+  related: Post[];
+  seriesPosts: Post[];
+}
+
+const { post, ...rest } = Astro.props;
+const { Content, headings } = await render(post);
+---
+
+<PostLayout post={post} headings={headings} {...rest}>
+  <Content components={mdxComponents} />
+</PostLayout>

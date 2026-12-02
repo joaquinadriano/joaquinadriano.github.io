@@ -1,0 +1,88 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PostCard from '../components/PostCard.astro';
+import { getPublishedPosts } from '../lib/posts';
+import Icon from '../components/Icon.astro';
+import { site } from '../site.config';
+
+const firstName = site.author.name.split(' ')[0];
+const socialLinks = [...site.socials, { label: 'RSS feed', href: '/rss.xml', icon: 'rss' as const }];
+
+const posts = (await getPublishedPosts()).slice(0, site.homeLatestPosts);
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: site.title,
+    url: site.url,
+    description: site.tagline,
+    inLanguage: site.lang,
+    potentialAction: {
+      '@type': 'SearchAction',
+      target: `${site.url}/search?q={search_term_string}`,
+      'query-input': 'required name=search_term_string',
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Person',
+    name: site.author.name,
+    url: site.url,
+    description: site.author.bio,
+    sameAs: site.socials.filter((s) => s.href.startsWith('http')).map((s) => s.href),
+  },
+];
+---
+
+<BaseLayout jsonLd={jsonLd}>
+  <section aria-labelledby="intro-heading">
+    <h1
+      id="intro-heading"
+      class="text-3xl leading-tight font-semibold tracking-tight text-balance sm:text-[2.5rem]"
+    >
+      {site.tagline}
+    </h1>
+    <p class="mt-6 leading-relaxed">
+      Hey{' '}
+      <span role="img" aria-label="waving hand">
+        👋
+      </span>
+      , I'm {firstName}! {site.author.bio}
+    </p>
+    <div class="mt-4">
+      <ul class="-ml-2 flex items-center" aria-label="Social links">
+        {socialLinks.map(({ label, href, icon }) => (
+          <li>
+            <a
+              href={href}
+              aria-label={label}
+              rel={href.startsWith('http') ? 'me noopener' : undefined}
+              class="inline-flex size-9 items-center justify-center rounded text-fg transition-colors hover:text-accent"
+            >
+              <Icon name={icon} size={20} />
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <hr class="my-12 border-border" />
+
+  <section aria-labelledby="latest-heading">
+    <h2 id="latest-heading" class="section-label">
+      Recent posts
+    </h2>
+    <div class="mt-2">
+      {posts.map((post) => (
+        <PostCard post={post} />
+      ))}
+    </div>
+    <p class="mt-4 text-sm">
+      <a href="/blog" class="link text-muted">
+        All posts →
+      </a>
+    </p>
+  </section>
+</BaseLayout>

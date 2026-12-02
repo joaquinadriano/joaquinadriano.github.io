@@ -1,0 +1,63 @@
+---
+/**
+ * Giscus comments, loaded only when scrolled near. Toggle in site.config.ts.
+ * The iframe's theme follows the site theme, including live toggles.
+ */
+import { site } from '../site.config';
+
+const g = site.giscus;
+const enabled = g.enabled && g.repoId !== '' && g.categoryId !== '';
+const attrs = {
+  'data-repo': g.repo,
+  'data-repo-id': g.repoId,
+  'data-category': g.category,
+  'data-category-id': g.categoryId,
+  'data-mapping': g.mapping,
+  'data-reactions-enabled': g.reactionsEnabled ? '1' : '0',
+  'data-emit-metadata': '0',
+  'data-input-position': 'top',
+  'data-lang': g.lang,
+  'data-loading': 'lazy',
+};
+---
+
+{enabled && (
+  <section aria-label="Comments" class="mt-16 border-t border-border pt-10">
+    <h2 class="mb-6 text-lg font-semibold tracking-tight">Comments</h2>
+    <div data-giscus-mount data-attrs={JSON.stringify(attrs)} class="min-h-40" />
+  </section>
+)}
+
+<script>
+  const themeName = () => (document.documentElement.classList.contains('dark') ? 'dark_dimmed' : 'light');
+
+  function mount() {
+    const host = document.querySelector<HTMLElement>('[data-giscus-mount]');
+    if (!host) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((e) => e.isIntersecting)) return;
+        io.disconnect();
+        const script = document.createElement('script');
+        script.src = 'https://giscus.app/client.js';
+        script.async = true;
+        script.crossOrigin = 'anonymous';
+        const attrs = JSON.parse(host.dataset.attrs ?? '{}') as Record<string, string>;
+        for (const [k, v] of Object.entries(attrs)) script.setAttribute(k, v);
+        script.setAttribute('data-theme', themeName());
+        host.appendChild(script);
+      },
+      { rootMargin: '400px' },
+    );
+    io.observe(host);
+  }
+
+  document.addEventListener('astro:page-load', mount);
+  document.addEventListener('theme-change', () => {
+    const frame = document.querySelector<HTMLIFrameElement>('iframe.giscus-frame');
+    frame?.contentWindow?.postMessage(
+      { giscus: { setConfig: { theme: themeName() } } },
+      'https://giscus.app',
+    );
+  });
+</script>

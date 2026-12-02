@@ -1,0 +1,32 @@
+---
+import type { CollectionEntry } from 'astro:content';
+
+export interface Props {
+  project: CollectionEntry<'projects'>;
+  as?: 'h2' | 'h3';
+}
+const { project, as: Heading = 'h3' } = Astro.props;
+const { title, description, url, repo, tech } = project.data;
+const primary = url ?? repo;
+---
+
+<article class="py-4">
+  <Heading class="text-[1.075rem] leading-snug font-semibold tracking-tight">
+    {primary ? (
+      <a href={primary} class="text-accent decoration-dashed decoration-1 underline-offset-4 hover:underline">
+        {title}
+      </a>
+    ) : (
+      title
+    )}
+  </Heading>
+  {tech.length > 0 && <p class="mt-1 font-mono text-xs text-muted">{tech.join(' · ')}</p>}
+  <p class="mt-2 leading-relaxed text-pretty">{description}</p>
+  {url && repo && (
+    <p class="mt-2 text-sm text-muted">
+      <a href={repo} class="link">
+        Source<span class="sr-only"> code for {title}</span>
+      </a>
+    </p>
+  )}
+</article>

@@ -1,0 +1,64 @@
+---
+/**
+ * Lite YouTube embed: a thumbnail link until clicked, then a privacy-enhanced
+ * iframe. Works without JS (falls back to opening YouTube).
+ */
+export interface Props {
+  id: string;
+  title: string;
+  /** Start time in seconds. */
+  start?: number;
+}
+const { id, title, start } = Astro.props;
+const watchUrl = `https://www.youtube.com/watch?v=${id}${start ? `&t=${start}s` : ''}`;
+const thumb = `https://i.ytimg.com/vi_webp/${id}/hqdefault.webp`;
+---
+
+<figure class="not-prose my-8">
+  <div
+    class="relative aspect-video overflow-hidden rounded bg-black"
+    data-yt={id}
+    data-yt-start={start ?? ''}
+    data-yt-title={title}
+  >
+    <a href={watchUrl} class="group block size-full" aria-label={`Play video: ${title}`}>
+      <img
+        src={thumb}
+        alt=""
+        width="480"
+        height="360"
+        loading="lazy"
+        decoding="async"
+        class="size-full object-cover opacity-85 transition-opacity group-hover:opacity-100"
+      />
+      <span
+        class="absolute top-1/2 left-1/2 flex h-12 w-17 -translate-1/2 items-center justify-center rounded-xl bg-red-600 text-white shadow-lg transition-transform group-hover:scale-110"
+        aria-hidden="true"
+      >
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor">
+          <path d="M8 5v14l11-7z"></path>
+        </svg>
+      </span>
+    </a>
+  </div>
+  <figcaption class="mt-2 text-center text-sm text-muted">{title}</figcaption>
+</figure>
+
+<script>
+  document.addEventListener('click', (event) => {
+    const link = (event.target as Element | null)?.closest('[data-yt] > a');
+    if (!link) return;
+    const box = link.parentElement as HTMLElement;
+    event.preventDefault();
+    const params = new URLSearchParams({ autoplay: '1', rel: '0' });
+    if (box.dataset.ytStart) params.set('start', box.dataset.ytStart);
+    const iframe = document.createElement('iframe');
+    iframe.src = `https://www.youtube-nocookie.com/embed/${box.dataset.yt}?${params}`;
+    iframe.title = box.dataset.ytTitle ?? 'YouTube video';
+    iframe.allow = 'accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture';
+    iframe.allowFullscreen = true;
+    iframe.className = 'size-full';
+    box.replaceChildren(iframe);
+    iframe.focus();
+  });
+</script>

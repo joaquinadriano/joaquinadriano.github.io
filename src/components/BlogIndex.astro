@@ -1,0 +1,43 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from './PageHeader.astro';
+import PostListByYear from './PostListByYear.astro';
+import Pagination from './Pagination.astro';
+import { groupByTag, tagUrl, type Post } from '../lib/posts';
+
+export interface Props {
+  posts: Post[];
+  /** Every published post — used for the tag line, not just this page's slice. */
+  allPosts: Post[];
+  current: number;
+  total: number;
+}
+const { posts, allPosts, current, total } = Astro.props;
+const count = allPosts.length;
+const tags = [...groupByTag(allPosts).values()].sort(
+  (a, b) => b.posts.length - a.posts.length || a.label.localeCompare(b.label),
+);
+---
+
+<BaseLayout
+  title={current === 1 ? 'Blog' : `Blog — page ${current}`}
+  description={`All ${count} posts, newest first.`}
+>
+  <PageHeader title="Posts" description={`${count} ${count === 1 ? 'post' : 'posts'}, newest first.`}>
+    {tags.length > 0 && (
+      <nav aria-label="Tags" class="mt-4">
+        <ul class="flex flex-wrap gap-x-3 gap-y-1 font-mono text-sm">
+          {tags.map(({ label }) => (
+            <li>
+              <a href={tagUrl(label)} class="link text-muted">
+                #{label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    )}
+  </PageHeader>
+  <PostListByYear posts={posts} />
+  <Pagination current={current} total={total} href={(n) => (n === 1 ? '/blog/' : `/blog/page/${n}/`)} />
+</BaseLayout>

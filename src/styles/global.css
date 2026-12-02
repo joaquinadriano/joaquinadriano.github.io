@@ -1,0 +1,199 @@
+@import 'tailwindcss';
+@plugin '@tailwindcss/typography';
+
+@import '@fontsource-variable/inter/wght.css';
+@import '@fontsource-variable/jetbrains-mono/wght.css';
+
+/* Dark mode is class-based so the toggle + localStorage can override the OS. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Theme tokens. `--accent` itself is injected from site.config.ts in BaseHead,
+ * so the brand color lives in exactly one place.
+ * Muted text is ≥ 6:1 against the background in both themes.
+ */
+:root {
+  --bg: #fcfcfa;
+  --fg: #1d1f23;
+  --muted: #5c6370;
+  --border: #e3e3df;
+  --surface: #f3f3f0;
+  color-scheme: light;
+}
+
+:root.dark {
+  --bg: #1a1d23;
+  --fg: #e4e6ea;
+  --muted: #9ca3af;
+  --border: #2e333c;
+  --surface: #22262e;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --color-bg: var(--bg);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-surface: var(--surface);
+  --color-accent: var(--accent);
+}
+
+@layer base {
+  html {
+    background-color: var(--bg);
+    color: var(--fg);
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: 2rem;
+  }
+
+  body {
+    @apply min-h-dvh font-sans antialiased;
+    font-feature-settings: 'cv11', 'ss01';
+  }
+
+  ::selection {
+    background: color-mix(in srgb, var(--accent) 25%, transparent);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  /* Page titles and section labels share one quiet monospace voice. */
+  .page-title {
+    @apply text-[1.65rem] leading-tight font-semibold tracking-tight text-balance sm:text-[1.9rem];
+  }
+  .section-label {
+    @apply text-lg font-semibold tracking-tight;
+  }
+
+  /* Plain links with a dashed underline that solidifies on hover. */
+  .link {
+    @apply underline decoration-dashed decoration-1 underline-offset-4 transition-colors hover:text-accent hover:decoration-solid;
+  }
+
+  /* Long-form content. Typography plugin, re-tinted with our tokens. */
+  .prose-blog {
+    @apply prose max-w-none;
+    --tw-prose-body: var(--fg);
+    --tw-prose-headings: var(--fg);
+    --tw-prose-lead: var(--muted);
+    --tw-prose-links: var(--fg);
+    --tw-prose-bold: var(--fg);
+    --tw-prose-counters: var(--muted);
+    --tw-prose-bullets: var(--muted);
+    --tw-prose-hr: var(--border);
+    --tw-prose-quotes: var(--muted);
+    --tw-prose-quote-borders: var(--border);
+    --tw-prose-captions: var(--muted);
+    --tw-prose-kbd: var(--fg);
+    --tw-prose-code: var(--fg);
+    --tw-prose-th-borders: var(--border);
+    --tw-prose-td-borders: var(--border);
+    font-size: 1.0625rem;
+    line-height: 1.8;
+  }
+
+  .prose-blog :where(a):not(:where(.heading-anchor, .not-prose *)) {
+    @apply font-normal underline decoration-dashed decoration-1 underline-offset-4 transition-colors;
+  }
+  .prose-blog :where(a):not(:where(.heading-anchor, .not-prose *)):hover {
+    @apply text-accent decoration-solid;
+  }
+
+  .prose-blog :where(h2, h3, h4) {
+    @apply font-semibold tracking-tight;
+    position: relative;
+  }
+  .prose-blog :where(h2) {
+    font-size: 1.4rem;
+    margin-top: 2.4em;
+  }
+  .prose-blog :where(h3) {
+    font-size: 1.15rem;
+  }
+
+  .prose-blog :where(blockquote) {
+    @apply border-l-2 font-normal not-italic;
+  }
+  .prose-blog :where(blockquote p)::before,
+  .prose-blog :where(blockquote p)::after {
+    content: none;
+  }
+
+  /* Inline code: a quiet tint, no backticks. */
+  .prose-blog :where(:not(pre) > code) {
+    @apply rounded bg-surface px-1.5 py-0.5 font-mono text-[0.85em] font-normal;
+  }
+  .prose-blog :where(:not(pre) > code)::before,
+  .prose-blog :where(:not(pre) > code)::after {
+    content: none;
+  }
+
+  .prose-blog :where(table) {
+    @apply block overflow-x-auto;
+  }
+
+  /* Heading anchors appended by rehype-autolink-headings. */
+  .heading-anchor {
+    @apply ml-2 font-mono font-normal text-muted no-underline opacity-0 transition-opacity;
+  }
+  :where(h2, h3, h4):hover > .heading-anchor,
+  .heading-anchor:focus-visible {
+    opacity: 1;
+  }
+  .heading-anchor::before {
+    content: '#';
+  }
+
+  /* Footnotes section from GFM */
+  .prose-blog .footnotes {
+    @apply mt-12 border-t border-border pt-4 text-sm;
+  }
+
+  /* Expressive Code blocks spacing inside prose */
+  .prose-blog .expressive-code {
+    margin-block: 1.75em;
+  }
+}
+
+/* Ligatures (=> → ⇒) look nice but make copied code ambiguous to readers. */
+.expressive-code :where(pre, code),
+.prose-blog code {
+  font-variant-ligatures: none;
+}
+
+/* The single centered column every page lives in. */
+@utility site-container {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 42rem;
+  padding-inline: 1.25rem;
+  @media (width >= 40rem) {
+    padding-inline: 1.5rem;
+  }
+}
+
+/* GFM task lists: the checkbox replaces the bullet. */
+.prose-blog ul.contains-task-list {
+  list-style: none;
+  padding-left: 0.25rem;
+}

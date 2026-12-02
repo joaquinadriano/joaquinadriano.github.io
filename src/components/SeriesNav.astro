@@ -1,0 +1,19 @@
+---
+/** One-line series marker. The full list lives on the series page. */
+import { seriesUrl, type Post } from '../lib/posts';
+
+export interface Props {
+  series: string;
+  posts: Post[];
+  currentId: string;
+}
+const { series, posts, currentId } = Astro.props;
+const index = posts.findIndex((p) => p.id === currentId);
+---
+
+<p class="mt-2 font-mono text-sm text-muted" data-pagefind-ignore>
+  Part {index + 1} of {posts.length} in{' '}
+  <a href={seriesUrl(series)} class="link text-fg">
+    {series}
+  </a>
+</p>

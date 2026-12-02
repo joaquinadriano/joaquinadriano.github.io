@@ -1,0 +1,10 @@
+---
+import BlogIndex from '../../components/BlogIndex.astro';
+import { getPublishedPosts } from '../../lib/posts';
+import { site } from '../../site.config';
+
+const posts = await getPublishedPosts();
+const total = Math.max(1, Math.ceil(posts.length / site.postsPerPage));
+---
+
+<BlogIndex posts={posts.slice(0, site.postsPerPage)} allPosts={posts} current={1} total={total} />

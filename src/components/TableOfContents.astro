@@ -1,0 +1,92 @@
+---
+import type { MarkdownHeading } from 'astro';
+
+export interface Props {
+  headings: MarkdownHeading[];
+  variant: 'sidebar' | 'inline';
+}
+const { headings, variant } = Astro.props;
+// Skip GFM's visually-hidden "Footnotes" label.
+const items = headings.filter((h) => (h.depth === 2 || h.depth === 3) && h.slug !== 'footnote-label');
+---
+
+{items.length > 0 &&
+  (variant === 'sidebar' ? (
+    <nav
+      aria-label="Table of contents"
+      class="toc sticky top-8 max-h-[calc(100dvh-4rem)] overflow-y-auto text-sm"
+    >
+      <p class="mb-3 text-xs font-medium text-muted">On this page</p>
+      <ol class="space-y-2">
+        {items.map((h) => (
+          <li style={`padding-left: ${(h.depth - 2) * 0.75}rem`}>
+            <a
+              href={`#${h.slug}`}
+              data-toc-link={h.slug}
+              class="block leading-snug text-muted transition-colors hover:text-fg data-[active]:text-accent"
+            >
+              {h.text}
+            </a>
+          </li>
+        ))}
+      </ol>
+    </nav>
+  ) : (
+    <details class="toc group mb-10 border-y border-border py-3 xl:hidden">
+      <summary class="cursor-pointer text-sm text-muted select-none hover:text-fg">Table of contents</summary>
+      <nav aria-label="Table of contents" class="pt-3">
+        <ol class="space-y-1.5 text-sm">
+          {items.map((h) => (
+            <li style={`padding-left: ${(h.depth - 2) * 0.75}rem`}>
+              <a href={`#${h.slug}`} class="text-muted hover:text-fg">
+                {h.text}
+              </a>
+            </li>
+          ))}
+        </ol>
+      </nav>
+    </details>
+  ))}
+
+<script>
+  // Highlights the heading currently in view in the sidebar TOC.
+  let observer: IntersectionObserver | undefined;
+
+  function setup() {
+    observer?.disconnect();
+    const links = document.querySelectorAll<HTMLAnchorElement>('[data-toc-link]');
+    if (!links.length) return;
+
+    const linkFor = new Map([...links].map((a) => [a.dataset.tocLink!, a]));
+    const headings = [...linkFor.keys()]
+      .map((id) => document.getElementById(id))
+      .filter((el): el is HTMLElement => el !== null);
+    const visible = new Set<string>();
+
+    const activate = (id: string) => {
+      links.forEach((a) => {
+        const active = a.dataset.tocLink === id;
+        a.toggleAttribute('data-active', active);
+        if (active) a.setAttribute('aria-current', 'location');
+        else a.removeAttribute('aria-current');
+      });
+    };
+
+    observer = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (e.isIntersecting) visible.add(e.target.id);
+          else visible.delete(e.target.id);
+        }
+        // First visible heading in document order wins.
+        const first = headings.find((h) => visible.has(h.id));
+        if (first) activate(first.id);
+      },
+      { rootMargin: '-80px 0px -60% 0px' },
+    );
+    headings.forEach((h) => observer!.observe(h));
+  }
+
+  document.addEventListener('astro:page-load', setup);
+  document.addEventListener('astro:before-swap', () => observer?.disconnect());
+</script>

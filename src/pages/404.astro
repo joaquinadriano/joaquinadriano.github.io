@@ -1,0 +1,54 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PostCard from '../components/PostCard.astro';
+import Icon from '../components/Icon.astro';
+import { getPublishedPosts } from '../lib/posts';
+
+const recent = (await getPublishedPosts()).slice(0, 3);
+---
+
+<BaseLayout title="Page not found" description="This page doesn't exist." noindex>
+  <div>
+    <p class="font-mono text-sm text-muted">404</p>
+    <h1 class="page-title mt-2">This page wandered off.</h1>
+    <p class="mt-4 text-muted">The link may be broken, or the page may have moved. Try searching for it:</p>
+
+    <form action="/search" method="get" role="search" class="mt-6 flex gap-2">
+      <label for="q" class="sr-only">
+        Search posts
+      </label>
+      <input
+        id="q"
+        name="q"
+        type="search"
+        placeholder="Search posts…"
+        class="min-w-0 flex-1 rounded-md border border-border bg-bg px-3 py-2 placeholder:text-muted focus:border-accent focus:outline-none"
+      />
+      <button
+        type="submit"
+        class="inline-flex items-center gap-2 rounded-md border border-border px-4 py-2 text-sm transition-colors hover:border-accent hover:text-accent"
+      >
+        <Icon name="search" size={16} /> Search
+      </button>
+    </form>
+
+    {recent.length > 0 && (
+      <section class="mt-16" aria-labelledby="recent-heading">
+        <h2 id="recent-heading" class="section-label">
+          Recent posts
+        </h2>
+        <div class="mt-2">
+          {recent.map((post) => (
+            <PostCard post={post} />
+          ))}
+        </div>
+      </section>
+    )}
+
+    <p class="mt-12">
+      <a href="/" class="link text-sm text-muted">
+        ← Back home
+      </a>
+    </p>
+  </div>
+</BaseLayout>

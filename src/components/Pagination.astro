@@ -1,0 +1,36 @@
+---
+import Icon from './Icon.astro';
+
+export interface Props {
+  current: number;
+  total: number;
+  /** Builds the URL for a page number. */
+  href: (page: number) => string;
+}
+const { current, total, href } = Astro.props;
+const prev = current > 1 ? href(current - 1) : undefined;
+const next = current < total ? href(current + 1) : undefined;
+const linkClass = 'link inline-flex items-center gap-1';
+---
+
+{total > 1 && (
+  <nav aria-label="Pagination" class="mt-12 flex items-center justify-between text-sm">
+    {prev ? (
+      <a href={prev} rel="prev" class={linkClass}>
+        <Icon name="arrow-left" size={16} /> Newer
+      </a>
+    ) : (
+      <span />
+    )}
+    <span class="text-muted">
+      Page {current} of {total}
+    </span>
+    {next ? (
+      <a href={next} rel="next" class={linkClass}>
+        Older <Icon name="arrow-right" size={16} />
+      </a>
+    ) : (
+      <span />
+    )}
+  </nav>
+)}

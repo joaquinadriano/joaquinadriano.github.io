@@ -1,0 +1,40 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import PostCard from '../../components/PostCard.astro';
+import { getPublishedPosts, groupBySeries, type Post } from '../../lib/posts';
+
+export async function getStaticPaths() {
+  const series = groupBySeries(await getPublishedPosts());
+  return [...series.entries()].map(([slug, { label, posts }]) => ({
+    params: { series: slug },
+    props: { label, posts },
+  }));
+}
+
+interface Props {
+  label: string;
+  posts: Post[];
+}
+const { label, posts } = Astro.props;
+---
+
+<BaseLayout title={`Series: ${label}`} description={`A ${posts.length}-part series: ${label}.`}>
+  <PageHeader title={label} description={`A series in ${posts.length} parts, read in order.`}>
+    <p slot="before" class="mb-2 font-mono text-sm text-muted">
+      Series
+    </p>
+  </PageHeader>
+  <ol class="list-none">
+    {posts.map((post, i) => (
+      <li class="flex gap-4">
+        <span class="pt-[1.1rem] font-mono text-sm text-muted" aria-hidden="true">
+          {String(i + 1).padStart(2, '0')}
+        </span>
+        <div class="min-w-0 flex-1">
+          <PostCard post={post} as="h2" />
+        </div>
+      </li>
+    ))}
+  </ol>
+</BaseLayout>

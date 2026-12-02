@@ -1,0 +1,14 @@
+---
+import { site } from '../site.config';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="site-container mt-24">
+  <p class="border-t border-border py-8 font-mono text-sm text-muted">
+    © {year} {site.author.name} ·{' '}
+    <a href="/rss.xml" class="link">
+      RSS
+    </a>
+  </p>
+</footer>

@@ -1,0 +1,28 @@
+---
+import BlogIndex from '../../../components/BlogIndex.astro';
+import { getPublishedPosts, type Post } from '../../../lib/posts';
+import { site } from '../../../site.config';
+
+// Page 1 lives at /blog; this route renders /blog/page/2 onward.
+export async function getStaticPaths() {
+  const posts = await getPublishedPosts();
+  const per = site.postsPerPage;
+  const total = Math.ceil(posts.length / per);
+  return Array.from({ length: Math.max(0, total - 1) }, (_, i) => {
+    const page = i + 2;
+    return {
+      params: { page: String(page) },
+      props: { posts: posts.slice((page - 1) * per, page * per), allPosts: posts, current: page, total },
+    };
+  });
+}
+
+interface Props {
+  posts: Post[];
+  current: number;
+  total: number;
+  allPosts: Post[];
+}
+---
+
+<BlogIndex {...Astro.props} />

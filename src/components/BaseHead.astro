@@ -1,0 +1,104 @@
+---
+import '../styles/global.css';
+import interLatin from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
+import { ClientRouter } from 'astro:transitions';
+import { site } from '../site.config';
+import { absoluteUrl } from '../lib/url';
+
+export interface Props {
+  title?: string;
+  description?: string;
+  /** Site-relative path to the OG image. */
+  image?: string;
+  imageAlt?: string;
+  type?: 'website' | 'article';
+  canonicalUrl?: string;
+  publishedTime?: Date;
+  modifiedTime?: Date;
+  tags?: string[];
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+  noindex?: boolean;
+}
+
+const {
+  title,
+  description = site.tagline,
+  image = '/og/default.png',
+  imageAlt = site.title,
+  type = 'website',
+  canonicalUrl,
+  publishedTime,
+  modifiedTime,
+  tags = [],
+  jsonLd,
+  noindex = false,
+} = Astro.props;
+
+const fullTitle = title ? `${title} — ${site.title}` : site.title;
+const canonical = canonicalUrl ?? absoluteUrl(Astro.url.pathname);
+const ogImage = absoluteUrl(image);
+
+// Theme tokens that come from config. Kept inline so there's one source of truth.
+const accentCss = `:root{--accent:${site.accent.light}}:root.dark{--accent:${site.accent.dark}}`;
+---
+
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>{fullTitle}</title>
+<meta name="description" content={description} />
+<link rel="canonical" href={canonical} />
+{noindex && <meta name="robots" content="noindex" />}
+<meta name="generator" content={Astro.generator} />
+
+<!-- Theme: runs before paint so there is no flash of the wrong theme. -->
+<script is:inline>
+  (() => {
+    const apply = () => {
+      const stored = localStorage.getItem('theme');
+      const dark = stored ? stored === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.classList.toggle('dark', dark);
+    };
+    apply();
+    // View transitions replace <html> attributes; re-apply on the incoming page.
+    document.addEventListener('astro:after-swap', apply);
+  })();
+</script>
+<style is:inline set:html={accentCss}></style>
+<meta name="theme-color" content="#fcfcfa" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#1a1d23" media="(prefers-color-scheme: dark)" />
+
+<link rel="preload" href={interLatin} as="font" type="font/woff2" crossorigin />
+
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+<link rel="manifest" href="/site.webmanifest" />
+<link rel="alternate" type="application/rss+xml" title={site.title} href="/rss.xml" />
+<link rel="sitemap" href="/sitemap-index.xml" />
+
+<!-- Open Graph -->
+<meta property="og:type" content={type} />
+<meta property="og:site_name" content={site.title} />
+<meta property="og:title" content={title ?? site.title} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonical} />
+<meta property="og:image" content={ogImage} />
+<meta property="og:image:alt" content={imageAlt} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:locale" content={site.locale} />
+{publishedTime && <meta property="article:published_time" content={publishedTime.toISOString()} />}
+{modifiedTime && <meta property="article:modified_time" content={modifiedTime.toISOString()} />}
+{tags.map((tag) => (
+  <meta property="article:tag" content={tag} />
+))}
+
+<!-- Twitter -->
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={title ?? site.title} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={ogImage} />
+
+{jsonLd && <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+
+<ClientRouter />

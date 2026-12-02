@@ -1,0 +1,118 @@
+---
+title: 'Code block showcase'
+description: 'File titles, line highlights, diffs, terminal frames, and very long lines — how code looks on this blog.'
+pubDate: 2026-11-28
+tags: ['meta', 'astro', 'typescript', 'tooling']
+series: 'Building this blog'
+---
+
+Code is first-class here. Every block gets syntax highlighting in both themes, a copy button, and
+horizontal scrolling — code never wraps.
+
+## TypeScript with a file title
+
+```ts title="src/lib/posts.ts"
+import { getCollection } from 'astro:content';
+
+export async function getPublishedPosts() {
+  const posts = await getCollection('blog', ({ data }) => import.meta.env.DEV || !data.draft);
+  return posts.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+}
+```
+
+## Line highlights
+
+Highlight lines with `{2,4-5}` after the language:
+
+```ts {2,4-5}
+type Env = {
+  BUCKET: R2Bucket;
+  DB: D1Database;
+  API_KEY: string;
+  REGION: 'us' | 'eu';
+};
+```
+
+## Inserted and deleted lines
+
+Use `ins={…}` and `del={…}` on any language:
+
+```ts title="worker.ts" del={3} ins={4-5}
+export default {
+  async fetch(request: Request, env: Env) {
+    const data = await fetch('https://api.example.com/data');
+    const cached = await env.CACHE.get('data');
+    const data = cached ?? (await fetch('https://api.example.com/data').then((r) => r.text()));
+    return new Response(data);
+  },
+};
+```
+
+## A diff
+
+```diff
+  {
+    "compilerOptions": {
+-     "strict": false,
++     "strict": true,
++     "noUncheckedIndexedAccess": true,
+      "target": "ES2022"
+    }
+  }
+```
+
+## Python
+
+```python title="pipeline.py" {7}
+import duckdb
+
+
+def load_events(path: str) -> duckdb.DuckDBPyRelation:
+    """Load raw events and keep only the columns we need."""
+    con = duckdb.connect()
+    return con.sql(f"SELECT user_id, event, ts FROM read_parquet('{path}') WHERE ts > now() - INTERVAL 7 DAY")
+
+
+if __name__ == "__main__":
+    print(load_events("events/*.parquet").limit(5))
+```
+
+## Bash (terminal frame)
+
+```bash
+pnpm new "My next post"
+pnpm build
+npx wrangler pages deploy dist
+```
+
+## JSON
+
+```json title="package.json"
+{
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro check && astro build && pagefind --site dist"
+  }
+}
+```
+
+## A very long line
+
+Long lines scroll horizontally instead of wrapping:
+
+```ts
+const veryLongLine = 'This line is intentionally very long so that it overflows the code block and you can check that horizontal scrolling works, the copy button stays put, and nothing wraps unexpectedly.';
+```
+
+## Marking text
+
+Use `"text"` to highlight specific strings inside a line:
+
+```ts "env.DB" "prepare"
+const { results } = await env.DB.prepare('SELECT * FROM posts WHERE draft = 0').all();
+```
+
+<Callout type="tip">
+  All of this comes from [Expressive Code](https://expressive-code.com). See its docs for more
+  options such as collapsible sections and line numbers.
+</Callout>

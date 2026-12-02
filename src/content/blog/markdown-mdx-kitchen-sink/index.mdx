@@ -1,0 +1,107 @@
+---
+title: 'Markdown & MDX kitchen sink'
+description: 'Every Markdown element and custom MDX component this blog supports, in one place — a living style guide.'
+pubDate: 2026-11-25
+tags: ['meta', 'astro', 'mdx', 'writing']
+series: 'Building this blog'
+---
+
+import pipeline from './pipeline.png';
+
+This post exercises every element the blog supports. If something looks off here, it looks off
+everywhere.
+
+## Headings
+
+Heading levels two through four appear in the table of contents (two and three) and get anchor
+links on hover.
+
+### Third-level heading
+
+Some text under a third-level heading.
+
+#### Fourth-level heading
+
+Fourth-level headings are styled but not listed in the table of contents.
+
+## Text formatting
+
+Plain paragraph text with **bold**, _italic_, **_bold italic_**, ~~strikethrough~~, `inline code`,
+and a [link to the homepage](/). Smart quotes and dashes -- like "these" -- are handled for you.
+
+Press <Kbd>Ctrl</Kbd> + <Kbd>C</Kbd> to copy, or <Kbd keys={['Ctrl', 'Shift', 'P']} /> to open the
+command palette.
+
+## Lists
+
+Unordered:
+
+- Cloud
+  - Compute
+  - Storage
+- Data
+- Side projects
+
+Ordered:
+
+1. Write the post
+2. Push to `main`
+3. It's live
+
+Task list:
+
+- [x] Set up the blog
+- [ ] Write the second post
+
+## Blockquote
+
+> Simplicity is prerequisite for reliability.
+>
+> — Edsger W. Dijkstra
+
+## Table
+
+| Service     | Type       | Pricing model    |
+| ----------- | ---------- | ---------------- |
+| Workers     | Compute    | Per request      |
+| R2          | Storage    | Per GB, no egress |
+| D1          | Database   | Per row read     |
+
+## Footnotes
+
+Static sites are fast[^1] and cheap to host[^2].
+
+[^1]: Mostly because there is nothing to compute at request time.
+[^2]: Often free for personal projects.
+
+## Images
+
+A plain Markdown image, optimized automatically:
+
+![A simple data pipeline: source, transform, warehouse](./pipeline.png)
+
+The same image through the `<Figure>` component, with a caption:
+
+<Figure src={pipeline} alt="A simple data pipeline: source, transform, warehouse" caption="Figure 1 — a three-stage pipeline." />
+
+## Callouts
+
+<Callout type="note">A **note** for neutral, useful context.</Callout>
+
+<Callout type="tip">A **tip** for a better way to do something.</Callout>
+
+<Callout type="warning">A **warning** about a common pitfall.</Callout>
+
+<Callout type="danger" title="Don't do this in production">
+  A **danger** callout with a custom title, for things that can cause data loss.
+</Callout>
+
+## Video
+
+<YouTube id="dQw4w9WgXcQ" title="Placeholder video — swap in your own id" />
+
+## Horizontal rule
+
+---
+
+That's everything. The [code block showcase](/blog/code-block-showcase/) covers code in depth.

@@ -1,0 +1,32 @@
+---
+export interface Props {
+  type?: 'note' | 'tip' | 'warning' | 'danger';
+  title?: string;
+}
+const { type = 'note', title } = Astro.props;
+
+// Quiet by design: a colored rule and label, no filled background.
+const variants = {
+  note: { label: 'Note', cls: 'border-sky-600 [--c:var(--color-sky-700)] dark:[--c:var(--color-sky-300)]' },
+  tip: {
+    label: 'Tip',
+    cls: 'border-emerald-600 [--c:var(--color-emerald-700)] dark:[--c:var(--color-emerald-300)]',
+  },
+  warning: {
+    label: 'Warning',
+    cls: 'border-amber-500 [--c:var(--color-amber-800)] dark:[--c:var(--color-amber-300)]',
+  },
+  danger: {
+    label: 'Danger',
+    cls: 'border-rose-600 [--c:var(--color-rose-700)] dark:[--c:var(--color-rose-300)]',
+  },
+} as const;
+const v = variants[type];
+---
+
+<aside class:list={['callout my-7 border-l-2 py-1 pl-5', v.cls]} aria-label={title ?? v.label}>
+  <p class="not-prose mb-1 text-sm font-semibold text-(--c)">{title ?? v.label}</p>
+  <div class="callout-body [&>*:first-child]:mt-0 [&>*:last-child]:mb-0">
+    <slot />
+  </div>
+</aside>

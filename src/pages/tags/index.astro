@@ -1,0 +1,23 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import { getPublishedPosts, groupByTag, tagUrl } from '../../lib/posts';
+
+const tags = [...groupByTag(await getPublishedPosts()).values()].sort(
+  (a, b) => b.posts.length - a.posts.length || a.label.localeCompare(b.label),
+);
+---
+
+<BaseLayout title="Tags" description="Every topic I've written about.">
+  <PageHeader title="Tags" description={`${tags.length} topics.`} />
+  <ul class="flex flex-wrap gap-x-5 gap-y-2 font-mono">
+    {tags.map(({ label, posts }) => (
+      <li>
+        <a href={tagUrl(label)} class="link">
+          #{label}
+        </a>
+        <span class="text-xs text-muted"> ({posts.length})</span>
+      </li>
+    ))}
+  </ul>
+</BaseLayout>

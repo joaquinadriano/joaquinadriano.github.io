@@ -1,0 +1,30 @@
+---
+import { postUrl, type Post } from '../lib/posts';
+import FormattedDate from './FormattedDate.astro';
+
+export interface Props {
+  post: Post;
+  /** Heading level for the title, to keep the page outline valid. */
+  as?: 'h2' | 'h3';
+  /** Show the description under the title. */
+  excerpt?: boolean;
+}
+const { post, as: Heading = 'h3', excerpt = true } = Astro.props;
+const { title, description, pubDate, draft } = post.data;
+---
+
+<article class="py-4">
+  <Heading class="text-[1.075rem] leading-snug font-semibold tracking-tight text-balance">
+    <a
+      href={postUrl(post)}
+      class="text-accent decoration-dashed decoration-1 underline-offset-4 hover:underline"
+    >
+      {title}
+    </a>
+  </Heading>
+  <p class="mt-1 font-mono text-xs text-muted">
+    <FormattedDate date={pubDate} />
+    {draft && <span class="text-amber-700 dark:text-amber-300"> · draft</span>}
+  </p>
+  {excerpt && <p class="mt-2 leading-relaxed text-pretty">{description}</p>}
+</article>

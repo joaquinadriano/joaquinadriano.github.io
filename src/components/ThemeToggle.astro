@@ -1,0 +1,39 @@
+---
+import Icon from './Icon.astro';
+---
+
+<button
+  type="button"
+  data-theme-toggle
+  aria-label="Toggle dark mode"
+  aria-pressed="false"
+  class="inline-flex size-8 items-center justify-center rounded text-muted transition-colors hover:text-fg"
+>
+  <Icon name="moon" class="dark:hidden" size={17} />
+  <Icon name="sun" class="hidden dark:block" size={17} />
+</button>
+
+<script>
+  // Bundled module: runs once per full page load. Event delegation keeps the
+  // button working after View Transitions swap in a new header.
+  const root = document.documentElement;
+
+  const sync = () => {
+    const dark = root.classList.contains('dark');
+    document
+      .querySelectorAll('[data-theme-toggle]')
+      .forEach((btn) => btn.setAttribute('aria-pressed', String(dark)));
+  };
+
+  document.addEventListener('click', (event) => {
+    const target = event.target as Element | null;
+    if (!target?.closest('[data-theme-toggle]')) return;
+    const dark = !root.classList.contains('dark');
+    root.classList.toggle('dark', dark);
+    localStorage.setItem('theme', dark ? 'dark' : 'light');
+    sync();
+    document.dispatchEvent(new CustomEvent('theme-change', { detail: { dark } }));
+  });
+
+  document.addEventListener('astro:page-load', sync);
+</script>

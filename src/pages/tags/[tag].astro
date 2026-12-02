@@ -1,0 +1,31 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import PostListByYear from '../../components/PostListByYear.astro';
+import { getPublishedPosts, groupByTag, type Post } from '../../lib/posts';
+
+export async function getStaticPaths() {
+  const tags = groupByTag(await getPublishedPosts());
+  return [...tags.entries()].map(([slug, { label, posts }]) => ({
+    params: { tag: slug },
+    props: { label, posts },
+  }));
+}
+
+interface Props {
+  label: string;
+  posts: Post[];
+}
+const { label, posts } = Astro.props;
+---
+
+<BaseLayout title={`#${label}`} description={`Posts tagged “${label}”.`}>
+  <PageHeader title={`#${label}`} description={`${posts.length} ${posts.length === 1 ? 'post' : 'posts'}.`}>
+    <p slot="before" class="mb-2 text-sm text-muted">
+      <a href="/tags" class="link">
+        ← All tags
+      </a>
+    </p>
+  </PageHeader>
+  <PostListByYear posts={posts} />
+</BaseLayout>

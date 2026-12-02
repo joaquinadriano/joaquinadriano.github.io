@@ -1,0 +1,44 @@
+---
+import { site } from '../site.config';
+import Icon from './Icon.astro';
+import ThemeToggle from './ThemeToggle.astro';
+
+const path = Astro.url.pathname;
+const isActive = (href: string) => path === href || path.startsWith(`${href}/`);
+---
+
+<header class="site-container">
+  <!-- Mobile: title + icons on row one, nav on row two. sm+: everything on one line. -->
+  <div class="flex flex-wrap items-center justify-between gap-y-3 border-b border-border py-6">
+    <a href="/" class="font-mono text-[1.05rem] font-semibold tracking-tight hover:text-accent">
+      {site.title}
+    </a>
+
+    <div class="-mr-2 flex items-center sm:order-last sm:ml-3">
+      <a
+        href="/search"
+        aria-label="Search"
+        class="inline-flex size-8 items-center justify-center rounded text-muted transition-colors hover:text-fg"
+      >
+        <Icon name="search" size={17} />
+      </a>
+      <ThemeToggle />
+    </div>
+
+    <nav aria-label="Main" class="w-full sm:ml-auto sm:w-auto">
+      <ul class="flex flex-wrap items-center gap-x-3.5 gap-y-1 font-mono text-sm sm:gap-x-4">
+        {site.nav.map(({ label, href }) => (
+          <li>
+            <a
+              href={href}
+              aria-current={isActive(href) ? 'page' : undefined}
+              class="text-muted transition-colors hover:text-fg aria-[current=page]:text-fg aria-[current=page]:underline aria-[current=page]:decoration-accent aria-[current=page]:decoration-2 aria-[current=page]:underline-offset-[6px]"
+            >
+              {label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  </div>
+</header>

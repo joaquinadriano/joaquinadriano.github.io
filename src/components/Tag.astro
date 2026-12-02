@@ -1,0 +1,17 @@
+---
+import { tagUrl } from '../lib/posts';
+
+export interface Props {
+  tag: string;
+  count?: number;
+}
+const { tag, count } = Astro.props;
+---
+
+<a
+  href={tagUrl(tag)}
+  class="font-mono text-sm text-muted decoration-dashed underline-offset-4 transition-colors hover:text-accent hover:underline"
+>
+  #{tag}
+  {count !== undefined && <span class="text-xs"> ({count})</span>}
+</a>
